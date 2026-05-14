@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cadastro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .subtitulo {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .campo {
+      margin-bottom: 1rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus {
+      border-color: royalblue;
+    }
+
+    .senha-wrap {
+      position: relative;
+    }
+
+    .senha-wrap input {
+      padding-right: 40px;
+    }
+
+    .toggle-senha {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #888;
+      font-size: 18px;
+    }
+
+    .contador {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 4px;
+    }
+
+    button.btn-cadastrar {
+      width: 100%;
+      padding: 11px;
+      background: royalblue;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    button.btn-cadastrar:hover {
+      background: #2a52be;
+    }
+
+    button.btn-deletar {
+      width: 100%;
+      padding: 11px;
+      background: crimson;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    button.btn-deletar:hover {
+      background: #a00000;
+    }
+
+    hr {
+      margin: 2rem 0;
+      border: none;
+      border-top: 1px solid #eee;
+    }
+
+    .alerta {
+      margin-top: 1rem;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .alerta.erro {
+      background: #fff0f0;
+      color: crimson;
+      border: 1px solid #f5c6c6;
+    }
+
+    .alerta.ok {
+      background: #f0fff4;
+      color: green;
+      border: 1px solid #b2dfb2;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- CADASTRO -->
+  <h2>Cadastro</h2>
+  <p class="subtitulo">Crie sua conta abaixo</p>
+
+  <div class="campo">
+    <label for="nome">Nome</label>
+    <input type="text" id="nome" placeholder="Digite seu nome" />
+  </div>
+
+  <div class="campo">
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="Digite seu email" />
+  </div>
+
+  <div class="campo">
+    <label for="senha">Senha</label>
+    <div class="senha-wrap">
+      <input type="password" id="senha" placeholder="6 caracteres" maxlength="20" oninput="contarSenha()" />
+      <button class="toggle-senha" onclick="toggleSenha()" type="button">👁</button>
+    </div>
+    <p class="contador"><span id="qtd">0</span> / 6 caracteres</p>
+  </div>
+
+  <button class="btn-cadastrar" onclick="cadastrar()">Cadastrar</button>
+  <div id="resultado-cadastro" class="alerta"></div>
+
+  <hr />
+
+  <!-- DELETAR -->
+  <h2>Deletar usuário</h2>
+  <p class="subtitulo">Remove o usuário pelo email</p>
+
+  <div class="campo">
+    <label for="email-deletar">Email</label>
+    <input type="email" id="email-deletar" placeholder="Email do usuário" />
+  </div>
+
+  <button class="btn-deletar" onclick="deletar()">Deletar</button>
+  <div id="resultado-deletar" class="alerta"></div>
+
+</div>
+
+<script>
+  function contarSenha() {
+    const senha = document.getElementById("senha").value;
+    document.getElementById("qtd").textContent = senha.length;
+  }
+
+  function toggleSenha() {
+    const input = document.getElementById("senha");
+    input.type = input.type === "password" ? "text" : "password";
+  }
+
+  function mostrar(id, texto, tipo) {
+    const el = document.getElementById(id);
+    el.textContent = texto;
+    el.className = "alerta " + tipo;
+    el.style.display = "block";
+  }
+
+  async function cadastrar() {
+    const nome  = document.getElementById("nome").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const senha = document.getElementById("senha").value;
+
+    if (!nome || !email || !senha) {
+      mostrar("resultado-cadastro", "Preencha todos os campos.", "erro");
+      return;
+    }
+/// parte do código que faz a requisição para o backend
+    try {
+      const resposta = await fetch("/cadastro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, email, senha })
+      });
+
+      const dados = await resposta.json();
+
+      if (dados.erro) {
+        mostrar("resultado-cadastro", "❌ " + dados.erro, "erro");
+      } else {
+        mostrar("resultado-cadastro", "✅ " + dados.mensagem, "ok");
+      }
+
+    } catch (e) {
+      mostrar("resultado-cadastro", "Erro ao conectar com o servidor.", "erro");
+    }
+  }
+
+  async function deletar() {
+    const email = document.getElementById("email-deletar").value.trim();
+
+    if (!email) {
+      mostrar("resultado-deletar", "Preencha o email.", "erro");
+      return;
+    }
+/// parte para fazer a requisição de deletar o usuário pelo email
+    try {
+      const resposta = await fetch(`/deletar/${email}`, {
+        method: "DELETE"
+      });
+
+      const dados = await resposta.json();
+
+      if (dados.erro) {
+        mostrar("resultado-deletar", "❌ " + dados.erro, "erro");
+      } else {
+        mostrar("resultado-deletar", "✅ " + dados.mensagem, "ok");
+      }
+
+    } catch (e) {
+      mostrar("resultado-deletar", "Erro ao conectar com o servidor.", "erro");
+    }
+  }
+</script>
+
+</body>
+</html>
